@@ -1,0 +1,399 @@
+{
+  "generatedAt": "2026-11-28T06:29:20.097Z",
+  "environment": {
+    "cpu": "Apple M2 Pro",
+    "cores": 12,
+    "arch": "arm64",
+    "platform": "darwin 24.6.0",
+    "node": "v24.22.3",
+    "v8": "13.6.233.17-node.63",
+    "zig": "0.12.0",
+    "workerd": "1.20261128.1",
+    "modelSha256": "fa35cd87ee3589ad7457d54f844c90cb94d19d56e5104df04aa5fb0dcf28c4e9",
+    "modelBytes": 11112152
+  },
+  "wasmArtifacts": [
+    {
+      "file": "wasm/model-simd.wasm",
+      "bytes": 46340,
+      "sha256": "93fa3779477a405c91c7c08f28cce1150a5a4185c7d089b680dca6833e865589",
+      "imports": [
+        "wasi_snapshot_preview1.random_get"
+      ],
+      "functions": 34,
+      "simdOps": 3487,
+      "fmaOps": 0,
+      "f32x4Mul": 835,
+      "f32x4Add": 833,
+      "v128Load": 797,
+      "v128Store": 232,
+      "usesRelaxedSimd": false
+    },
+    {
+      "file": "wasm/model-fma.wasm",
+      "bytes": 44057,
+      "sha256": "b50ffbd0b0be8d7df3b3340365b168bbe0bcdb54c898611ae4c0242974240d52",
+      "imports": [
+        "wasi_snapshot_preview1.random_get"
+      ],
+      "functions": 35,
+      "simdOps": 2875,
+      "fmaOps": 532,
+      "f32x4Mul": 285,
+      "f32x4Add": 296,
+      "v128Load": 753,
+      "v128Store": 216,
+      "usesRelaxedSimd": true
+    },
+    {
+      "file": "wasm/model-rows.wasm",
+      "bytes": 56925,
+      "sha256": "99c6e7c940e086891aa529d7556bf7e2ebc3398995c79931b85d8753cca6ad3a",
+      "imports": [
+        "wasi_snapshot_preview1.random_get"
+      ],
+      "functions": 35,
+      "simdOps": 4105,
+      "fmaOps": 0,
+      "f32x4Mul": 887,
+      "f32x4Add": 1047,
+      "v128Load": 893,
+      "v128Store": 230,
+      "usesRelaxedSimd": false
+    }
+  ],
+  "workloads": {
+    "100": {
+      "cards": 100,
+      "reviews": 300,
+      "rungs": [
+        {
+          "id": "ts-naive",
+          "label": "Pure TS (naive scalar, no algebra/arena)",
+          "initMs": 0.23,
+          "replayMs": 1002.44,
+          "rankMedianMs": 314.002,
+          "rankP95Ms": 315.749,
+          "singleMedianMs": 3.046,
+          "cardsPerSec": 318,
+          "stateBytes": 7293952,
+          "wasmHeapBytes": null,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 9.709590131912194e-8,
+            "meanAbsError": 2.4960967003329058e-8,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "ts-optimized",
+          "label": "Pure TS (packed8 + algebraic readout + scratch arena)",
+          "initMs": 0.13,
+          "replayMs": 588.93,
+          "rankMedianMs": 160.217,
+          "rankP95Ms": 161.182,
+          "singleMedianMs": 1.669,
+          "cardsPerSec": 624,
+          "stateBytes": 7293952,
+          "wasmHeapBytes": null,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 8.332539458422161e-8,
+            "meanAbsError": 2.3848969824546983e-8,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "wasm-simd-single",
+          "label": "WASM SIMD128 single-step (F32 state, no batch GEMM)",
+          "initMs": 14.84,
+          "replayMs": 60.86,
+          "rankMedianMs": 17.437,
+          "rankP95Ms": 18.355,
+          "singleMedianMs": 0.171,
+          "cardsPerSec": 5735,
+          "stateBytes": 7293952,
+          "wasmHeapBytes": 17761248,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 9.832937697407118e-8,
+            "meanAbsError": 2.786435555512945e-8,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "wasm-simd-batch",
+          "label": "WASM SIMD128 batched GEMM + fast_exp4 (F32 state)",
+          "initMs": 21.57,
+          "replayMs": 48.01,
+          "rankMedianMs": 13.364,
+          "rankP95Ms": 13.645,
+          "singleMedianMs": 0.17,
+          "cardsPerSec": 7483,
+          "stateBytes": 7293952,
+          "wasmHeapBytes": 17761248,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 9.832937697407118e-8,
+            "meanAbsError": 2.786435555512945e-8,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "wasm-fma-f32",
+          "label": "WASM Relaxed-SIMD FMA + batched GEMM (F32 state)",
+          "initMs": 17.25,
+          "replayMs": 35.39,
+          "rankMedianMs": 9.268,
+          "rankP95Ms": 9.38,
+          "singleMedianMs": 0.212,
+          "cardsPerSec": 10790,
+          "stateBytes": 7293952,
+          "wasmHeapBytes": 17761248,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 1.1074320893644796e-7,
+            "meanAbsError": 2.9591691399488695e-8,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "wasm-fma-compact",
+          "label": "WASM Relaxed-SIMD FMA + compact INT16 Card/Note state",
+          "initMs": 17.32,
+          "replayMs": 32.85,
+          "rankMedianMs": 9.488,
+          "rankP95Ms": 10.002,
+          "singleMedianMs": 0.18,
+          "cardsPerSec": 10540,
+          "stateBytes": 4221952,
+          "wasmHeapBytes": 14689248,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 0.0000011241275220674751,
+            "meanAbsError": 2.505867662938588e-7,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        }
+      ],
+      "native": [
+        {
+          "id": "native-rust-oracle",
+          "label": "Native Rust rwkv-srs (cpu_mode='oracle', 1 thread)",
+          "loadMs": 38.4,
+          "replayMs": 513.37,
+          "rankMedianMs": 21.682,
+          "rankP95Ms": 22.034,
+          "packedRankMedianMs": 19.136,
+          "singleMedianMs": 0.728,
+          "cardsPerSec": 4612,
+          "stateBytes": null,
+          "parity": {
+            "maxAbsError": 0,
+            "meanAbsError": 0,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "native-rust-fast",
+          "label": "Native Rust rwkv-srs (cpu_mode='fast', 1 thread)",
+          "loadMs": 37.56,
+          "replayMs": 45.4,
+          "rankMedianMs": 29.42,
+          "rankP95Ms": 30.613,
+          "packedRankMedianMs": 35.768,
+          "singleMedianMs": 0.303,
+          "cardsPerSec": 3399,
+          "stateBytes": null,
+          "parity": {
+            "maxAbsError": 0.00005525350570678711,
+            "meanAbsError": 0.000019869208335876466,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 0.998788
+          }
+        }
+      ]
+    },
+    "1000": {
+      "cards": 1000,
+      "reviews": 1000,
+      "rungs": [
+        {
+          "id": "ts-naive",
+          "label": "Pure TS (naive scalar, no algebra/arena)",
+          "initMs": 0.04,
+          "replayMs": 3252.08,
+          "rankMedianMs": 3210.587,
+          "rankP95Ms": 3210.587,
+          "singleMedianMs": 3.265,
+          "cardsPerSec": 311,
+          "stateBytes": 69962752,
+          "wasmHeapBytes": null,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 4.939752658028596e-7,
+            "meanAbsError": 5.367305361303476e-8,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "ts-optimized",
+          "label": "Pure TS (packed8 + algebraic readout + scratch arena)",
+          "initMs": 0.08,
+          "replayMs": 1864.46,
+          "rankMedianMs": 1620.797,
+          "rankP95Ms": 1623.255,
+          "singleMedianMs": 1.608,
+          "cardsPerSec": 617,
+          "stateBytes": 69962752,
+          "wasmHeapBytes": null,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 5.188767214781009e-7,
+            "meanAbsError": 5.348127476589859e-8,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "wasm-simd-single",
+          "label": "WASM SIMD128 single-step (F32 state, no batch GEMM)",
+          "initMs": 15.34,
+          "replayMs": 233.98,
+          "rankMedianMs": 170.831,
+          "rankP95Ms": 173.72,
+          "singleMedianMs": 0.164,
+          "cardsPerSec": 5854,
+          "stateBytes": 69962752,
+          "wasmHeapBytes": 80430048,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 2.683593197660983e-7,
+            "meanAbsError": 3.25539089202076e-8,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "wasm-simd-batch",
+          "label": "WASM SIMD128 batched GEMM + fast_exp4 (F32 state)",
+          "initMs": 26.83,
+          "replayMs": 163.3,
+          "rankMedianMs": 134.737,
+          "rankP95Ms": 138.594,
+          "singleMedianMs": 0.169,
+          "cardsPerSec": 7422,
+          "stateBytes": 69962752,
+          "wasmHeapBytes": 80430048,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 2.683593197660983e-7,
+            "meanAbsError": 3.25539089202076e-8,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "wasm-fma-f32",
+          "label": "WASM Relaxed-SIMD FMA + batched GEMM (F32 state)",
+          "initMs": 17.19,
+          "replayMs": 123.13,
+          "rankMedianMs": 93.743,
+          "rankP95Ms": 96.932,
+          "singleMedianMs": 0.212,
+          "cardsPerSec": 10667,
+          "stateBytes": 69962752,
+          "wasmHeapBytes": 80430048,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 3.0426686736806374e-7,
+            "meanAbsError": 3.762505587368015e-8,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "wasm-fma-compact",
+          "label": "WASM Relaxed-SIMD FMA + compact INT16 Card/Note state",
+          "initMs": 5.95,
+          "replayMs": 110.95,
+          "rankMedianMs": 94.2,
+          "rankP95Ms": 96.442,
+          "singleMedianMs": 0.18,
+          "cardsPerSec": 10616,
+          "stateBytes": 39242752,
+          "wasmHeapBytes": 49710048,
+          "paritySource": "rwkv-srs-oracle",
+          "parity": {
+            "maxAbsError": 0.0000021200090323247878,
+            "meanAbsError": 1.759283151985258e-7,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        }
+      ],
+      "native": [
+        {
+          "id": "native-rust-oracle",
+          "label": "Native Rust rwkv-srs (cpu_mode='oracle', 1 thread)",
+          "loadMs": 36.38,
+          "replayMs": 1781.34,
+          "rankMedianMs": 184.42,
+          "rankP95Ms": 197.012,
+          "packedRankMedianMs": 185.946,
+          "singleMedianMs": 0.736,
+          "cardsPerSec": 5422,
+          "stateBytes": null,
+          "parity": {
+            "maxAbsError": 0,
+            "meanAbsError": 0,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 1
+          }
+        },
+        {
+          "id": "native-rust-fast",
+          "label": "Native Rust rwkv-srs (cpu_mode='fast', 1 thread)",
+          "loadMs": 36.37,
+          "replayMs": 147.88,
+          "rankMedianMs": 288.172,
+          "rankP95Ms": 318.146,
+          "packedRankMedianMs": 292.247,
+          "singleMedianMs": 0.317,
+          "cardsPerSec": 3470,
+          "stateBytes": null,
+          "parity": {
+            "maxAbsError": 0.0003428459167480469,
+            "meanAbsError": 0.000024315834045410156,
+            "top1Match": true,
+            "top10Overlap": 10,
+            "kendallTau": 0.999279
+          }
+        }
+      ]
+    }
+  }
+}

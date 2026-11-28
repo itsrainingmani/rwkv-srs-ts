@@ -1,0 +1,43 @@
+{
+  "name": "rwkv-srs-ts",
+  "version": "1.0.0",
+  "description": "Zero-dependency TypeScript + WebAssembly SIMD/FMA inference port of RWKV-P V1 for spaced repetition scheduling",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./wasm/model-simd.wasm": "./wasm/model-simd.wasm",
+    "./wasm/model-fma.wasm": "./wasm/model-fma.wasm",
+    "./wasm/model-rows.wasm": "./wasm/model-rows.wasm"
+  },
+  "files": [
+    "dist",
+    "wasm/model-simd.wasm",
+    "wasm/model-fma.wasm",
+    "wasm/model-rows.wasm",
+    "wasm/NOTICE.md",
+    "wasm/licenses"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "build:wasm": "sh scripts/build-wasm.sh",
+    "fetch-model": "node scripts/fetch-model.mjs",
+    "inspect:wasm": "node scripts/inspect-wasm.mjs",
+    "test": "npm run build && node test/parity.mjs && node test/workerd-smoke.mjs",
+    "bench": "npm run build && node bench/ablation.mjs",
+    "bench:readme": "node scripts/gen-readme.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "workerd": "^1.20261123.1"
+  }
+}
