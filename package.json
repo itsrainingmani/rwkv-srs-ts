@@ -2,6 +2,10 @@
   "name": "rwkv-srs-ts",
   "version": "1.0.0",
   "description": "Zero-dependency TypeScript + WebAssembly SIMD/FMA inference port of RWKV-P V1 for spaced repetition scheduling",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/itsrainingmani/rwkv-srs-ts.git"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

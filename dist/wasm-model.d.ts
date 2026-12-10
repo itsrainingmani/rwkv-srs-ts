@@ -1,0 +1,72 @@
+/** Single-call and batched-GEMM SIMD neural backend; TypeScript retains V1 features and identity semantics. */
+import type { Weights, NeuralBackend, StateStorage } from "./model.js";
+type Exports = {
+    memory: WebAssembly.Memory;
+    allocate: (bytes: number) => number;
+    heap_used: () => number;
+    rewind_to: (pointer: number) => void;
+    layout: () => number;
+    max_batch: () => number;
+    state_stride: (compact: number) => number;
+    tensor: (id: number, w: number, b: number, rows: number, cols: number) => void;
+    root: (field: number, id: number) => void;
+    block: (block: number, field: number, id: number) => void;
+    run: (features: number, oldState: number, newState: number, commit: number, compactMask: number) => number;
+    predict_batch: (features: number, oldStates: number, outProbs: number, count: number, compactMask: number) => void;
+    retain_batch: (features: number, oldStates: number, newStates: number, prevIdx: number, count: number, compactMask: number) => void;
+    _initialize?: () => void;
+};
+export declare const MODULE_BLOCKS: readonly [3, 4, 2, 3, 4];
+export declare class WASMModel implements NeuralBackend {
+    readonly exports: Exports;
+    readonly stateStorage: StateStorage;
+    readonly compactMask: number;
+    readonly f32Stride: number;
+    readonly compactStride: number;
+    private readonly maxBatch;
+    private readonly featurePointer;
+    private readonly oldPointer;
+    private readonly newPointer;
+    private readonly prevPointer;
+    private readonly outPointer;
+    private readonly stateStart;
+    private readonly maxStateBytes;
+    private featuresView;
+    private oldView;
+    private newView;
+    private prevView;
+    private outView;
+    private hostOld;
+    private hostNew;
+    private hostPrev;
+    private moduleStates;
+    private globalState;
+    private totalStateBytes;
+    private chunkSeen;
+    private chunkAlloc;
+    constructor(module: WebAssembly.Module, weights: Weights, options?: {
+        maxStateBytes?: number;
+        stateStorage?: StateStorage;
+    });
+    moduleBlockBytes(m: number): number;
+    moduleEntityBytes(m: number): number;
+    private allocate;
+    private refresh;
+    private ensureViews;
+    checkCapacity(idsList: readonly (readonly string[])[]): void;
+    run(features: Float32Array, ids: readonly string[], commit?: boolean): number;
+    predictBatch(features: Float32Array, idsList: readonly (readonly string[])[]): number[];
+    retainBatch(features: Float32Array, idsList: readonly (readonly string[])[]): void;
+    reset(): void;
+    /** Per-module entity key lists (5 modules: card, deck, note, preset, global). */
+    bindings(): string[][];
+    restoreBindings(bindings: string[][]): void;
+    snapshotChunks(): Generator<Uint8Array<ArrayBuffer>, void, unknown>;
+    private statePointer;
+    stateSlice(moduleIndex: number, key: string): Uint8Array;
+    validateState(moduleIndex: number, key: string): void;
+    restoreState(moduleIndex: number, key: string, bytes: Uint8Array): void;
+    stateBytes(): number;
+    heapBytes(): number;
+}
+export {};
